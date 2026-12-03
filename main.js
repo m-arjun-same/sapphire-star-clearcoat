@@ -29,7 +29,7 @@ window.SS={store,registerStage(fn){store.stage=fn;}};
 function rawProgress(){const h=film.offsetHeight-innerHeight;return clamp(scrollY/Math.max(1,h));}
 function onScroll(){store.target=track(rawProgress(),PACE);}
 addEventListener("scroll",onScroll,{passive:true});addEventListener("resize",onScroll);onScroll();store.value=store.target;
-let curAct=-1,curRead=-1;
+let curAct=-1,curRead=-1,curBeat=-2;let railItems=[],actItems=[];
 let last=performance.now();
 function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;const k=1-Math.exp(-7*dt);store.value+=(store.target-store.value)*k;if(Math.abs(store.target-store.value)<1e-5)store.value=store.target;
  if(store.stage)store.stage(store.value); hud(store.value); requestAnimationFrame(loop);}
@@ -37,29 +37,35 @@ function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;const k=1-Math
 /* ---------- HUD ---------- */
 const rail=$("#rail"),actcopy=$("#actcopy"),hudEl=$("#hud"),meterEl=$("#meter");
 rail.innerHTML=ACTS.map((a,i)=>`<button class="rail-item ui" data-act="${i}"><span class="mono-xxs">${String(i+1).padStart(2,"0")}</span><span class="rail-tick"></span><span class="mono-xxs">${a[1]}</span></button>`).join("");
+railItems=$$(".rail-item");
 actcopy.innerHTML=BEATS.map((b,i)=>`<div class="actcopy-item" data-beat="${i}"><p class="mono-xs eyebrow"><span class="eyebrow-dot"></span>${b.eyebrow}</p><h2 class="display actcopy-title">${b.lines.map(l=>`<span style="display:block">${l.replace(/\*(.+)\*/,'<em class="em">$1</em>')}</span>`).join("")}</h2><p class="body actcopy-body">${b.body}</p></div>`).join("");
+actItems=$$(".actcopy-item");
 rail.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const p=ACTS[+b.dataset.act][2];const h=film.offsetHeight-innerHeight;scrollTo({top:invPace(Math.min(p+.001,.999))*h,behavior:"smooth"});});
 function hud(p){
+ const solid=scrollY>film.offsetHeight-innerHeight+10;
+ if(solid!==hud._s){hud._s=solid;$("#topbar").classList.toggle("is-solid",solid);}
+ if(window.SS.filmVisible===false)return; /* after-film: native scroll, zero film work */
  let act=0;for(let i=0;i<ACTS.length;i++)if(p>=ACTS[i][2])act=i;
  if(act!==curAct){curAct=act;
-  $$(".rail-item").forEach((el,i)=>{el.classList.toggle("is-active",i===act);el.classList.toggle("is-past",i<act);});
-  $$(".actcopy-item").forEach((el,i)=>el.classList.toggle("is-on",p>=BEATS[i].at[0]&&p<=BEATS[i].at[1]));
+  railItems.forEach((el,i)=>{el.classList.toggle("is-active",i===act);el.classList.toggle("is-past",i<act);});
   hudEl.className="hud tone-"+TONES[act];
   $("#scrollHint").style.opacity=p<.02?"1":"0";
  }
- $$(".actcopy-item").forEach((el,i)=>el.classList.toggle("is-on",p>=BEATS[i].at[0]&&p<=BEATS[i].at[1]));
- const g=track(p,GLOSS);
- $("#meterVal").textContent=Math.round(g);
- $("#meterFill").style.transform=`scaleY(${g/100})`;
+ let beat=-1;for(let i=0;i<BEATS.length;i++)if(p>=BEATS[i].at[0]&&p<=BEATS[i].at[1])beat=i;
+ if(beat!==curBeat){curBeat=beat;actItems.forEach((el,i)=>el.classList.toggle("is-on",i===beat));}
+ const g=track(p,GLOSS), gi=Math.round(g);
+ if(gi!==hud._g){hud._g=gi;$("#meterVal").textContent=gi;$("#meterFill").style.transform=`scaleY(${g/100})`;}
  if(act!==curRead){curRead=act;const r=READOUTS[act];const box=$("#meterRead");box.style.animation="none";void box.offsetWidth;box.style.animation="";$("#readLabel").textContent=r[0];$("#readVal").textContent=r[1];$("#readUnit").textContent=r[2];}
  meterEl.classList.add("is-in");
- $("#topbar").classList.toggle("is-solid",p>=.995||scrollY>film.offsetHeight-innerHeight*.5);
 }
+
+window.SS.filmVisible=true;
+new IntersectionObserver(es=>es.forEach(e=>{window.SS.filmVisible=e.isIntersecting;}),{rootMargin:"80px"}).observe(film);
 
 /* ---------- loader ---------- */
 const loader=$("#loader");let loadP=0,loaderDone=false;
-addEventListener("ss-load",e=>{loadP=Math.max(loadP,e.detail||0);$("#loaderVal").textContent=Math.round(loadP*94);$("#loaderBar").style.transform=`scaleX(${loadP})`;});
-addEventListener("ss-ready",()=>{if(loaderDone)return;loaderDone=true;$("#loaderVal").textContent=94;$("#loaderBar").style.transform="scaleX(1)";setTimeout(()=>loader.classList.add("is-out"),350);setTimeout(()=>loader.remove(),1400);});
+addEventListener("ss-load",e=>{if(loaderDone)return;loadP=Math.max(loadP,e.detail||0);const v=$("#loaderVal"),b=$("#loaderBar");if(v)v.textContent=Math.round(loadP*94);if(b)b.style.transform=`scaleX(${loadP})`;});
+addEventListener("ss-ready",()=>{if(loaderDone)return;loaderDone=true;const v=$("#loaderVal"),b=$("#loaderBar");if(v)v.textContent=94;if(b)b.style.transform="scaleX(1)";setTimeout(()=>loader.classList.add("is-out"),350);setTimeout(()=>loader.remove(),1400);});
 setTimeout(()=>{if(!loaderDone)addEventListener.length&&dispatchEvent(new Event("ss-ready"));},9000); /* failsafe: never a stuck loader */
 
 /* ---------- reveals ---------- */

@@ -33,6 +33,7 @@ const MOODS = {
   flood: { bg:"#ECEBE8", tube:"#FFFFFF", tubeI:2.4, fill:"#FFFFFF", fillI:1.6, floor:"#D2D1CE", refl:.22 },
   blood: { bg:"#5A0007", tube:"#FFD9DC", tubeI:2.2, fill:"#C0000E", fillI:1.2, floor:"#1A0002", refl:.45 } };
 const ACT_MOODS = ["dark","red","flood","dark","blood","dark","dark"];
+for (const k in MOODS) { const m = MOODS[k]; m.bgC = new THREE.Color(m.bg); m.tubeC = new THREE.Color(m.tube); m.fillC = new THREE.Color(m.fill); m.floorC = new THREE.Color(m.floor); }
 const ACT_START = [0,.13,.30,.44,.61,.75,.89];
 
 /* derived state — the reference's window functions, re-implemented */
@@ -122,13 +123,13 @@ const dotTex = (() => { const c = document.createElement("canvas"); c.width = c.
 function hullPoints(count, upperOnly) { const pos = new Float32Array(count * 3);
   for (let i = 0; i < count; i++) { const u = Math.random() * Math.PI * 2, v = Math.acos(2 * Math.random() - 1), y = Math.cos(v);
     if (upperOnly && y < -.25) { i--; continue; }
-    const s = Math.sin(v); pos[i*3] = 1.04 * s * Math.cos(u); pos[i*3+1] = .56 + .64 * y; pos[i*3+2] = 2.56 * s * Math.sin(u); }
+    const s = Math.sin(v); pos[i*3] = .98 * s * Math.cos(u); pos[i*3+1] = .54 + .58 * y; pos[i*3+2] = 2.4 * s * Math.sin(u); }
   const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); return geo; }
 const foamMat = new THREE.PointsMaterial({ color: "#FF8FC0", size: .1, map: dotTex, transparent: true, opacity: 0, depthWrite: false });
-const foamPts = new THREE.Points(hullPoints(1700, true), foamMat); scene.add(foamPts);
+const foamPts = new THREE.Points(hullPoints(matchMedia("(pointer: coarse)").matches ? 1000 : 1700, true), foamMat); scene.add(foamPts);
 const foamShellMat = new THREE.MeshStandardMaterial({ color: "#FF5FA8", roughness: 1, transparent: true, opacity: 0, depthWrite: false });
 const foamShell = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 32), foamShellMat);
-foamShell.scale.set(1.06, .66, 2.58); foamShell.position.y = .56; scene.add(foamShell);
+foamShell.scale.set(1.0, .6, 2.44); foamShell.position.y = .53; scene.add(foamShell);
 const beadMat = new THREE.PointsMaterial({ color: "#DCEEFF", size: .035, map: dotTex, transparent: true, opacity: 0, depthWrite: false });
 const beadPts = new THREE.Points(hullPoints(600, true), beadMat); scene.add(beadPts);
 
@@ -138,7 +139,7 @@ function makeRain(count, area, size, color) { const pos = new Float32Array(count
   const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
   const mat = new THREE.PointsMaterial({ color, size, map: dotTex, transparent: true, opacity: 0, depthWrite: false });
   const pts = new THREE.Points(geo, mat); pts.userData = { spd, count }; scene.add(pts); return pts; }
-const rainPts = makeRain(900, [3.2, 4.2], .045, "#BFD8E8");
+const rainPts = makeRain(matchMedia("(pointer: coarse)").matches ? 500 : 900, [3.2, 4.2], .045, "#BFD8E8");
 const sprayPts = makeRain(700, [1, 1], .05, "#FFC4DE");
 sprayPts.geometry.attributes.position.array.forEach((_, i, a) => { a[i] = 0; });
 
@@ -149,7 +150,7 @@ bar.position.set(1.6, 1.1, 2.9); bar.visible = false; scene.add(bar);
 const barLight = new THREE.PointLight("#ffffff", 0, 8, 1.8); scene.add(barLight);
 
 /* ---------- car ---------- */
-let paintMat = null, lampMat = null, carGroup = null, mirrorGroup = null;
+let paintMat = null, lampMat = null, carGroup = null, mirrorGroup = null; const mirrorMats = [];
 const paintBase = new THREE.Color("#A1000B"), dirtCol = new THREE.Color("#5B5047");
 const noiseTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d");
   g.fillStyle = "#808080"; g.fillRect(0, 0, 256, 256);
@@ -178,17 +179,17 @@ gltfLoader.load("models/mclaren-p1-gtr.glb", gltf => {
   mirrorGroup = new THREE.Group();
   mirrorGroup.add(carGroup.clone(true));
   mirrorGroup.scale.y = -1; /* reflect the whole world transform through the floor plane */
-  mirrorGroup.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = .16; o.material.depthWrite = false; } });
+  mirrorGroup.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = .16; o.material.depthWrite = false; mirrorMats.push(o.material); } });
   scene.add(mirrorGroup);
   loadEv(.8);
-  captures();
   loadEv(1);
   dispatchEvent(new Event("ss-ready"));
+  setTimeout(captures, 900); /* BA stills are stage self-captures — taken in idle time, never blocking the reveal */
 }, xhr => { if (xhr.total) loadEv(.15 + .6 * xhr.loaded / xhr.total); }, () => fallback());
 
 /* BA captures — rendered from the stage itself, like the reference */
 function captures() {
-  const grab = p => { apply(derive(p), 0); renderer.render(scene, camera);
+  const grab = p => { apply(derive(p), 0); camera.position.set(2.3, .95, 2.3); camera.lookAt(.3, .58, .1); renderer.render(scene, camera);
     const c = document.createElement("canvas"); c.width = 960; c.height = 540;
     c.getContext("2d").drawImage(renderer.domElement, 0, 0, 960, 540); return c.toDataURL("image/jpeg", .82); };
   const before = grab(.46), after = grab(.68);
@@ -202,16 +203,16 @@ function fallback() { /* stage failed: still page, BA from the garage's own deta
 /* ---------- per-frame apply ---------- */
 const cur = { bg: new THREE.Color("#060607"), floor: new THREE.Color("#040405"), tube: new THREE.Color("#fff"), fill: new THREE.Color("#3A3A40") };
 const tmpC = new THREE.Color();
+let lastMood = null;
 function apply(n, dt) {
-  camera.fov = innerWidth / innerHeight < .9 ? 40 : 30; camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
   camera.position.set(...n.cam); camera.lookAt(...n.tgt);
-  tmpC.set(n.mood.bg); cur.bg.lerp(tmpC, .06); scene.background.copy(cur.bg); backWall.material.color.copy(cur.bg);
-  tmpC.set(n.mood.floor); cur.floor.lerp(tmpC, .06); floorMat.color.copy(cur.floor);
+  cur.bg.lerp(n.mood.bgC, .06); scene.background.copy(cur.bg); backWall.material.color.copy(cur.bg);
+  cur.floor.lerp(n.mood.floorC, .06); floorMat.color.copy(cur.floor);
   floorMat.envMapIntensity = .2 + n.mood.refl * .8;
-  tmpC.set(n.mood.tube); cur.tube.lerp(tmpC, .08);
+  cur.tube.lerp(n.mood.tubeC, .08);
   ceilMat.color.copy(cur.tube).multiplyScalar(.55 + n.coatFlash * .8);
   ceilLight.color.copy(cur.tube); ceilLight.intensity = 12 * n.mood.tubeI / 2.2;
-  tmpC.set(n.mood.fill); cur.fill.lerp(tmpC, .06); fill.color.copy(cur.fill); fill.intensity = n.mood.fillI;
+  cur.fill.lerp(n.mood.fillC, .06); fill.color.copy(cur.fill); fill.intensity = n.mood.fillI;
   headMat.opacity = n.headline * .92;
   { /* backdrop: always centred behind the car on the camera axis, like the reference */
     const dx = -camera.position.x, dz = -camera.position.z, len = Math.hypot(dx, dz) || 1;
@@ -225,10 +226,10 @@ function apply(n, dt) {
     paintMat.envMapIntensity = 1.15 + n.wet * .5 + n.coatFlash * 1.2;
   }
   if (lampMat) lampMat.emissiveIntensity = 5 * n.drl;
-  if (mirrorGroup) mirrorGroup.traverse(o => { if (o.isMesh) o.material.opacity = .16 * n.mood.refl / .42; });
+  if (mirrorGroup && n.mood !== lastMood) { lastMood = n.mood; const op = .16 * n.mood.refl / .42; for (const m of mirrorMats) m.opacity = op; }
   foamMat.opacity = n.foam * .95;
   foamMat.color.set(n.rinseSpray ? "#FFFFFF" : "#FF8FC0");
-  foamShellMat.opacity = n.foam * .34;
+  foamShellMat.opacity = n.foam * .26;
   foamShellMat.color.set(n.rinseSpray ? "#F4F3F0" : "#FF5FA8");
   beadMat.opacity = n.beads * .9;
   /* rain fall */
@@ -248,9 +249,23 @@ function apply(n, dt) {
   barLight.intensity = n.bar * 30; barLight.position.set(1.6, 1.2, n.barZ);
 }
 
-function resize() { renderer.setSize(innerWidth, innerHeight); }
+function resize() { renderer.setSize(innerWidth, innerHeight);
+  camera.fov = innerWidth / innerHeight < .9 ? 40 : 30; camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
 addEventListener("resize", resize); resize();
 let lastT = performance.now(), curP = 0;
 if (window.SS) window.SS.registerStage(p => { curP = p; });
+/* Quality tiers, as the kits do it: adaptive pixel ratio — if fps stays under 45 the
+   DPR steps down (and the floor-mirror clone is dropped at the lowest tier); it steps
+   back up when the device has headroom. The design never changes, only the cost. */
+const DPR_STEPS = [Math.min(devicePixelRatio || 1, 2), 1.5, 1.25, 1];
+let dprTier = matchMedia("(pointer: coarse)").matches ? 1 : 0, fpsFrames = 0, fpsTime = 0;
+renderer.setPixelRatio(DPR_STEPS[0]);
 (function loop(now) { const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
-  apply(derive(curP), dt); renderer.render(scene, camera); requestAnimationFrame(loop); })(lastT);
+  requestAnimationFrame(loop);
+  if (document.hidden || (window.SS && window.SS.filmVisible === false)) return; /* after-film sections scroll natively — no WebGL cost */
+  apply(derive(curP), dt); renderer.render(scene, camera);
+  fpsFrames++; fpsTime += dt;
+  if (fpsTime >= 2) { const fps = fpsFrames / fpsTime; fpsFrames = 0; fpsTime = 0;
+    if (fps < 45 && dprTier < DPR_STEPS.length - 1) { dprTier++; renderer.setPixelRatio(DPR_STEPS[dprTier]); if (mirrorGroup) mirrorGroup.visible = dprTier < DPR_STEPS.length - 1; }
+    else if (fps > 57 && dprTier > 0) { dprTier--; renderer.setPixelRatio(DPR_STEPS[dprTier]); if (mirrorGroup) mirrorGroup.visible = true; } }
+})(lastT);
