@@ -6,7 +6,7 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 const lerp=(a,b,t)=>a+(b-a)*t;
-const PACE=[[0,0],[.05,.03],[.1,.1],[.14,.13],[.27,.27],[.31,.3],[.41,.41],[.45,.44],[.58,.58],[.62,.61],[.72,.72],[.76,.75],[.86,.86],[.9,.89],[.97,.985],[1,1]];
+const PACE=[[0,0],[.05,.05],[.1,.1],[.14,.13],[.27,.27],[.31,.3],[.41,.41],[.45,.44],[.58,.58],[.62,.61],[.72,.72],[.76,.75],[.86,.86],[.9,.89],[.97,.985],[1,1]];
 const GLOSS=[[0,38],[.13,38],[.3,41],[.44,52],[.47,52],[.6,91],[.75,94],[1,94]];
 const ACTS=[["arrive","Arrival",0],["foam","Snow foam",.13],["rinse","Rinse",.30],["correct","Correction",.44],["coat","Ceramic",.61],["rain","Water test",.75],["deliver","Delivery",.89]];
 const BEATS=[
@@ -60,6 +60,8 @@ function hud(p){
 }
 
 window.SS.filmVisible=true;
+const bayV=$("#bayVideo");
+if(bayV)new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const so=bayV.querySelector("source");if(so&&so.dataset.src){so.src=so.dataset.src;bayV.load();}bayV.play().catch(()=>{});}else bayV.pause();}),{rootMargin:"200px"}).observe(bayV);
 new IntersectionObserver(es=>es.forEach(e=>{window.SS.filmVisible=e.isIntersecting;}),{rootMargin:"80px"}).observe(film);
 
 /* ---------- loader ---------- */

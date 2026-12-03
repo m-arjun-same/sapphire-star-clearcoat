@@ -143,11 +143,6 @@ const rainPts = makeRain(matchMedia("(pointer: coarse)").matches ? 500 : 900, [3
 const sprayPts = makeRain(700, [1, 1], .05, "#FFC4DE");
 sprayPts.geometry.attributes.position.array.forEach((_, i, a) => { a[i] = 0; });
 
-/* inspection light bar for the correction act */
-const barMat = new THREE.MeshBasicMaterial({ color: "#ffffff" });
-const bar = new THREE.Mesh(new THREE.BoxGeometry(.06, 2.2, .06), barMat);
-bar.position.set(1.6, 1.1, 2.9); bar.visible = false; scene.add(bar);
-const barLight = new THREE.PointLight("#ffffff", 0, 8, 1.8); scene.add(barLight);
 
 /* ---------- car ---------- */
 let paintMat = null, lampMat = null, carGroup = null, mirrorGroup = null; const mirrorMats = [];
@@ -245,8 +240,6 @@ function apply(n, dt) {
       x += (-x) * dt * 2.4 + (Math.random() - .5) * .05; y += (.6 - y) * dt * 2.4 + (Math.random() - .5) * .05; z += (-z) * dt * 2.4 + (Math.random() - .5) * .05;
       if (Math.abs(x) < .9 && Math.abs(z) < 2.2) { x = 3.4; y = 1.35; z = 3.6; }
       a.array[i*3] = x; a.array[i*3+1] = y; a.array[i*3+2] = z; } a.needsUpdate = true; }
-  bar.visible = n.bar > .01; bar.position.z = n.barZ; barMat.color.setScalar(1).multiplyScalar(n.bar * 2);
-  barLight.intensity = n.bar * 30; barLight.position.set(1.6, 1.2, n.barZ);
 }
 
 function resize() { renderer.setSize(innerWidth, innerHeight);
@@ -258,8 +251,8 @@ if (window.SS) window.SS.registerStage(p => { curP = p; });
    DPR steps down (and the floor-mirror clone is dropped at the lowest tier); it steps
    back up when the device has headroom. The design never changes, only the cost. */
 const DPR_STEPS = [Math.min(devicePixelRatio || 1, 2), 1.5, 1.25, 1];
-let dprTier = matchMedia("(pointer: coarse)").matches ? 1 : 0, fpsFrames = 0, fpsTime = 0;
-renderer.setPixelRatio(DPR_STEPS[0]);
+let dprTier = matchMedia("(pointer: coarse)").matches ? 2 : 0, fpsFrames = 0, fpsTime = 0;
+renderer.setPixelRatio(DPR_STEPS[dprTier]);
 (function loop(now) { const dt = Math.min(.05, (now - lastT) / 1000); lastT = now;
   requestAnimationFrame(loop);
   if (document.hidden || (window.SS && window.SS.filmVisible === false)) return; /* after-film sections scroll natively — no WebGL cost */
