@@ -153,6 +153,8 @@ const tt=$("#talkTitle");
 if(tt){tt.innerHTML=[...tt.textContent].map((c,i)=>`<span class="tl-mask"><span style="--i:${i}">${c===" "?"&nbsp;":c}</span></span>`).join("");
  new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){$("#talk").classList.add("is-in");o.disconnect();}}),{threshold:.35}).observe(tt);}
 
+requestAnimationFrame(loop);
+
 /* ---------- custom cursor ---------- */
 if(matchMedia("(pointer:fine)").matches){document.body.classList.add("has-cursor");const dot=$(".cursor-dot"),ring=$(".cursor-ring");let mx=0,my=0,rx=0,ry=0;
  addEventListener("pointermove",e=>{mx=e.clientX;my=e.clientY;dot.style.transform=`translate(${mx}px,${my}px)`;ring.classList.toggle("on-ui",!!e.target.closest(".ui,a,button"));});
