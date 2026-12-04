@@ -179,17 +179,10 @@ gltfLoader.load("models/mclaren-p1-gtr.glb", gltf => {
   loadEv(.8);
   loadEv(1);
   dispatchEvent(new Event("ss-ready"));
-  setTimeout(captures, 900); /* BA stills are stage self-captures — taken in idle time, never blocking the reveal */
+
 }, xhr => { if (xhr.total) loadEv(.15 + .6 * xhr.loaded / xhr.total); }, () => fallback());
 
 /* BA captures — rendered from the stage itself, like the reference */
-function captures() {
-  const grab = p => { apply(derive(p), 0); camera.position.set(2.3, .95, 2.3); camera.lookAt(.3, .58, .1); renderer.render(scene, camera);
-    const c = document.createElement("canvas"); c.width = 960; c.height = 540;
-    c.getContext("2d").drawImage(renderer.domElement, 0, 0, 960, 540); return c.toDataURL("image/jpeg", .82); };
-  const before = grab(.46), after = grab(.68);
-  dispatchEvent(new CustomEvent("ss-captures", { detail: { before, after } }));
-}
 function fallback() { /* stage failed: still page, BA from the garage's own detailing photo */
   dispatchEvent(new CustomEvent("ss-captures", { detail: { before: "https://www.sapphirestarauto.com/assets/svc-detailing-sapphire-star.jpg", after: "https://www.sapphirestarauto.com/assets/svc-detailing-sapphire-star.jpg" } }));
   dispatchEvent(new Event("ss-ready"));

@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#060607"/>
 <link rel="icon" href="favicon.svg" type="image/svg+xml"/>
 <title>SAPPHIRE STAR — Auto Garage, Dubai</title>
-<meta name="description" content="Sapphire Star Auto Garage, Umm Ramool, Dubai. A scroll-driven 3D detailing studio: a car goes from road grime to snow foam, rinse, machine polishing and ceramic coat in a black garage as you scroll."/>
+<meta name="description" content="Sapphire Star Auto Garage, Umm Ramool, Dubai. Luxury, performance, detailing and maintenance — a scroll-driven 3D detailing film, then the work, the services and the numbers, measured not promised."/>
 <link rel="preload" as="font" crossorigin href="fonts/Archivo-var-latin.woff2" type="font/woff2"/>
-<link rel="preload" as="font" crossorigin href="fonts/JetBrainsMono-500.woff2" type="font/woff2"/>
+<link rel="preload" as="font" crossorigin href="fonts/HostGrotesk-var-latin.woff2" type="font/woff2"/>
 <link rel="stylesheet" href="style.css"/>
 </head>
 <body>
@@ -27,17 +27,17 @@
 <header class="topbar" id="topbar">
   <div class="ui brand-row"><span class="wordmark display">Sapphire&nbsp;Star</span><span class="brand-sub mono-xs">Auto garage</span></div>
   <nav class="topbar-mid ui topnav-row" id="topnav">
+    <button class="mono-xs topnav-link" data-goto="work">Work</button>
     <button class="mono-xs topnav-link" data-goto="services">Services</button>
     <button class="mono-xs topnav-link" data-goto="process">Process</button>
-    <button class="mono-xs topnav-link" data-goto="results">Results</button>
-    <button class="mono-xs topnav-link" data-goto="book">Book</button>
+    <button class="mono-xs topnav-link" data-goto="ways">Ways in</button>
     <button class="mono-xs topnav-link" data-goto="faq">FAQ</button>
   </nav>
-  <div class="topbar-right ui"><a class="btn btn-red mono-xs" href="https://wa.me/971509880659?text=Hi%20Sapphire%20Star%2C%20I%27d%20like%20to%20book%20a%20service" target="_blank" rel="noopener">Book a service <span class="arrow">→</span></a></div>
+  <div class="topbar-right ui"><button class="btn btn-red mono-xs" data-book="4">Book a service <span class="arrow">→</span></button></div>
 </header>
 
 <main>
-<!-- ============ FILM ============ -->
+<!-- ============ FILM (hero — untouched) ============ -->
 <div class="film" id="film">
   <div class="film-pin">
     <div class="stage" id="stage"></div>
@@ -63,125 +63,169 @@
 <div class="after">
   <div class="tape" aria-hidden="true"><div class="tape-track" id="tapeTrack"></div></div>
 
+  <!-- ============ WORK ============ -->
+  <section class="sec light" id="work">
+    <div class="sec-head reveal">
+      <h2 class="hg sec-title"><span class="reveal-line">Selected</span><span class="reveal-line">work</span></h2>
+      <div class="sec-head-aside"><p class="mono-xs eyebrow"><span class="eyebrow-dot"></span>Work [ 5 ]</p><p class="body dim">Five jobs that show the range, from a swirled bonnet to a coated delivery. Pick one to see it up close.</p><p class="mono-xs dim work-count"><span id="workIdx">01</span> / 05</p></div>
+    </div>
+    <ol class="work-list" id="workList"></ol>
+    <button class="work-all ui" data-goto="services"><span class="hg">Every service</span><span class="arrow">→</span></button>
+  </section>
+
   <!-- ============ SERVICES ============ -->
   <section class="sec" id="services">
     <div class="sec-head reveal">
-      <h2 class="display sec-title"><span class="reveal-line">Six ways</span><span class="reveal-line">to <em class="em">shine.</em></span></h2>
-      <div class="sec-head-aside"><p class="mono-xs dim eyebrow"><span class="eyebrow-dot"></span>Services</p><p class="body dim">Every service your car needs, from an oil change to a full restoration — under one roof in Umm Ramool.</p></div>
+      <h2 class="hg sec-title"><span class="reveal-line">What we</span><span class="reveal-line">do</span></h2>
+      <div class="sec-head-aside"><p class="mono-xs eyebrow"><span class="eyebrow-dot"></span>Services [ 6 ]</p><p class="body dim">Six ways in. Most drivers start with one and stay for the rest — everything under one roof in Umm Ramool.</p></div>
     </div>
-    <ol class="svc-list" id="svcList"></ol>
+    <ol class="acc-list" id="svcList"></ol>
+  </section>
+
+  <!-- ============ WHAT THE WORK DID ============ -->
+  <section class="sec light" id="results">
+    <div class="sec-head reveal">
+      <h2 class="hg sec-title"><span class="reveal-line">What the</span><span class="reveal-line">work did</span></h2>
+      <div class="sec-head-aside"><p class="mono-xs eyebrow"><span class="eyebrow-dot"></span>Results</p><p class="body dim">The numbers we stand behind — measured on the panel and on the clock, not promised in an ad.</p></div>
+    </div>
+    <dl class="stats2">
+      <div class="stat2"><dt class="mono-xs dim">Recovery service, around the clock</dt><dd class="hg stat2-v"><span class="reel" data-v="24"></span><span class="stat2-u">HRS</span></dd><p class="body dim stat2-c">Stranded? Call any time — +971 50 988 0659</p></div>
+      <div class="stat2"><dt class="mono-xs dim">Off selected services</dt><dd class="hg stat2-v"><span class="reel" data-v="10"></span><span class="stat2-u">%</span></dd><p class="body dim stat2-c">Opening offer — ask when you book</p></div>
+      <div class="stat2"><dt class="mono-xs dim">Service groups under one roof</dt><dd class="hg stat2-v"><span class="reel" data-v="6"></span></dd><p class="body dim stat2-c">Mechanical to upholstery, one garage</p></div>
+      <div class="stat2"><dt class="mono-xs dim">Gloss at delivery, demo panel</dt><dd class="hg stat2-v"><span class="reel" data-v="94"></span><span class="stat2-u">GU</span></dd><p class="body dim stat2-c">From 38 GU at arrival — watch the film above</p></div>
+    </dl>
   </section>
 
   <!-- ============ PROCESS ============ -->
-  <section class="sec process" id="process">
+  <section class="sec" id="process">
     <div class="sec-head reveal">
-      <h2 class="display sec-title"><span class="reveal-line">Measured</span><span class="reveal-line">before and <em class="em">after.</em></span></h2>
-      <div class="sec-head-aside"><p class="mono-xs dim eyebrow"><span class="eyebrow-dot"></span>Process</p><p class="body dim">Nothing starts until you approve it. That is the Sapphire Star way of working.</p></div>
+      <h2 class="hg sec-title"><span class="reveal-line">How a</span><span class="reveal-line">job runs</span></h2>
+      <div class="sec-head-aside"><p class="mono-xs eyebrow"><span class="eyebrow-dot"></span>Process [ 4 ]</p><p class="body dim">Nothing starts until you approve it. That is the Sapphire Star way of working.</p></div>
     </div>
-    <ol class="steps" id="steps">
-      <li class="step"><span class="display step-n">01</span><span class="display step-name">Book</span><span class="mono-xs step-time">Call · WhatsApp · Form</span><p class="body step-body">Call, send us a WhatsApp message, or fill in the form below.</p></li>
-      <li class="step"><span class="display step-n">02</span><span class="display step-name">Inspect</span><span class="mono-xs step-time">Diagnose first</span><p class="body step-body">We inspect and diagnose your car, then explain what we found — root cause first.</p></li>
-      <li class="step"><span class="display step-n">03</span><span class="display step-name">Approve</span><span class="mono-xs step-time">Written quote</span><p class="body step-body">You get our findings, your options and the full cost in writing. Nothing starts until you approve it.</p></li>
-      <li class="step"><span class="display step-n">04</span><span class="display step-name">Drive</span><span class="mono-xs step-time">Tested &amp; cleaned</span><p class="body step-body">We test, clean and hand back your car — fitted with genuine &amp; OEM parts.</p></li>
+    <ol class="steps2" id="steps">
+      <li class="step2"><span class="mono-xs step2-n">01</span><span class="mono-xs dim step2-when">Call · WhatsApp · Form</span><span class="hg step2-name">Book</span><p class="body dim step2-body">Call, send us a WhatsApp message, or book from this page — tell us what the car needs.</p></li>
+      <li class="step2"><span class="mono-xs step2-n">02</span><span class="mono-xs dim step2-when">Diagnose first</span><span class="hg step2-name">Inspect</span><p class="body dim step2-body">We inspect and diagnose your car, then explain what we found — root cause first, always.</p></li>
+      <li class="step2"><span class="mono-xs step2-n">03</span><span class="mono-xs dim step2-when">Written quote</span><span class="hg step2-name">Approve</span><p class="body dim step2-body">You get our findings, your options and the full cost in writing. Nothing starts until you approve it.</p></li>
+      <li class="step2"><span class="mono-xs step2-n">04</span><span class="mono-xs dim step2-when">Tested &amp; cleaned</span><span class="hg step2-name">Drive</span><p class="body dim step2-body">We test, clean and hand back your car — fitted with genuine &amp; OEM parts, gloss measured.</p></li>
     </ol>
   </section>
 
-  <!-- ============ THE WORK, UP CLOSE (film) ============ -->
-  <section class="filmband" id="bay">
-    <video id="bayVideo" muted loop playsinline preload="none" poster="media/detailing-poster.jpg" aria-label="A detailer cleaning a red car under bright workshop lights">
-      <source data-src="media/detailing.mp4" type="video/mp4"/>
-    </video>
-    <div class="filmband-shade"></div>
-    <div class="filmband-copy">
-      <p class="mono-xs eyebrow"><span class="eyebrow-dot"></span>The work, live</p>
-      <h2 class="display filmband-title">Real cars.<br/><em class="em">Real hands.</em></h2>
-      <p class="body filmband-body">Wash, correct, coat, check — every panel finished by hand, under the light, before it leaves.</p>
+  <!-- ============ THE GARAGE ============ -->
+  <section class="sec light" id="garage">
+    <div class="sec-head reveal">
+      <h2 class="hg sec-title"><span class="reveal-line">Care your car</span><span class="reveal-line"><em class="em">deserves.</em></span></h2>
+      <div class="sec-head-aside"><p class="mono-xs eyebrow"><span class="eyebrow-dot"></span>The garage</p><p class="body dim">Luxury · Performance · Detailing · Maintenance — Warehouse No-6, Umm Ramool, Dubai. Where quality meets trust.</p></div>
+    </div>
+    <div class="why-grid">
+      <article class="why reveal"><p class="mono-xs why-n">[ 01 ]</p><h3 class="hg why-name">Diagnose first</h3><p class="body dim">We find the root cause before we touch anything — and only replace what actually needs replacing.</p></article>
+      <article class="why reveal"><p class="mono-xs why-n">[ 02 ]</p><h3 class="hg why-name">Quotes in writing</h3><p class="body dim">Findings, options and the full cost in writing before work begins. No surprises at the till.</p></article>
+      <article class="why reveal"><p class="mono-xs why-n">[ 03 ]</p><h3 class="hg why-name">Genuine &amp; OEM parts</h3><p class="body dim">Parts that meet the manufacturer's specification, so the car performs as it was built to.</p></article>
+      <article class="why reveal"><p class="mono-xs why-n">[ 04 ]</p><h3 class="hg why-name">Built for luxury</h3><p class="body dim">From daily drivers to supercars — luxury, performance and everyday cars, hybrid and EV included.</p></article>
     </div>
   </section>
 
-  <!-- ============ RESULTS ============ -->
-  <section class="sec" id="results">
+  <!-- ============ WAYS IN ============ -->
+  <section class="sec" id="ways">
     <div class="sec-head reveal">
-      <h2 class="display sec-title"><span class="reveal-line">Drag the</span><span class="reveal-line"><em class="em">line.</em></span></h2>
-      <div class="sec-head-aside"><p class="mono-xs dim eyebrow"><span class="eyebrow-dot"></span>Results</p><p class="body dim">Left of the line is how it came in. Right of it is how it left. Same light, same panel.</p></div>
+      <h2 class="hg sec-title"><span class="reveal-line">Ways to</span><span class="reveal-line">work with us</span></h2>
+      <div class="sec-head-aside"><p class="mono-xs eyebrow"><span class="eyebrow-dot"></span>Ways in [ 3 ]</p><p class="body dim">No price lists and no guessing — every job is quoted in writing after inspection, before any work starts.</p></div>
     </div>
-    <div class="ba" id="ba">
-      <div class="ba-frame ui" id="baFrame">
-        <div class="ba-wait mono-xs dim" id="baWait">Capturing the panel…</div>
-        <span class="ba-tag ba-tag-l mono-xxs">Before</span><span class="ba-tag ba-tag-r mono-xxs">After</span>
-        <div class="ba-line" id="baLine"><div class="ba-handle">⟨⟩</div></div>
-      </div>
-    </div>
-    <dl class="stats">
-      <div class="stat"><dt class="mono-xs">Recovery service</dt><dd class="display stat-v">24<span class="stat-u">HRS</span></dd></div>
-      <div class="stat"><dt class="mono-xs">Off selected services</dt><dd class="display stat-v">10<span class="stat-u">%</span></dd></div>
-      <div class="stat"><dt class="mono-xs">Service groups</dt><dd class="display stat-v">6</dd></div>
-      <div class="stat"><dt class="mono-xs">Parts fitted</dt><dd class="display stat-v">OEM</dd></div>
-    </dl>
-    <div class="gallery">
-      <figure class="g-item reveal"><img src="media/lambo-polish.jpg" alt="Machine polishing a sports car panel" loading="lazy"/><figcaption class="mono-xxs dim">Correction — machine polish</figcaption></figure>
-      <figure class="g-item reveal"><img src="media/foam-brush.jpg" alt="Brush and foam work around badges and trim" loading="lazy"/><figcaption class="mono-xxs dim">Foam bath — brush work</figcaption></figure>
-      <figure class="g-item reveal"><img src="media/hood-clean.jpg" alt="Final wipe across a cleaned bonnet" loading="lazy"/><figcaption class="mono-xxs dim">Final wipe — panel check</figcaption></figure>
-      <figure class="g-item reveal"><img src="media/red-polish.jpg" alt="Polishing a red sports car in the workshop" loading="lazy"/><figcaption class="mono-xxs dim">Delivery gloss — done right</figcaption></figure>
-    </div>
-  </section>
-
-  <!-- ============ BOOK ============ -->
-  <section class="sec book" id="book">
-    <div class="sec-head reveal">
-      <h2 class="display sec-title"><span class="reveal-line">Book a</span><span class="reveal-line"><em class="em">service.</em></span></h2>
-      <div class="sec-head-aside"><p class="mono-xs dim eyebrow"><span class="eyebrow-dot" style="background:var(--ink)"></span>Book</p><p class="body dim">Pick a service and send the request — we reply on WhatsApp with a written quote before any work begins.</p></div>
-    </div>
-    <div class="book-grid">
-      <div>
-        <fieldset class="field"><legend class="mono-xs">Service</legend><div class="chips" id="svcChips"></div></fieldset>
-        <fieldset class="field"><legend class="mono-xs">Car size</legend><div class="chips chips-3" id="sizeChips"></div></fieldset>
-        <div class="estimate"><p class="mono-xs dim">How it works</p><p class="display estimate-v" style="font-size:clamp(34px,4.2vw,64px)">Quote <em class="em" style="color:var(--paper)">first.</em></p><p class="body dim" style="max-width:38ch">We diagnose first and only replace what is needed — so the price comes in writing after inspection, never a guess here.</p></div>
-      </div>
-      <form class="book-form" id="bookForm">
-        <legend class="mono-xs">Your details</legend>
-        <label class="in"><span class="mono-xxs dim">Name</span><input required name="name" placeholder="Your name" autocomplete="name"/></label>
-        <label class="in"><span class="mono-xxs dim">Phone / WhatsApp</span><input required name="phone" placeholder="+971 …" autocomplete="tel"/></label>
-        <label class="in in-wide"><span class="mono-xxs dim">Car</span><input name="car" placeholder="Make, model, year"/></label>
-        <label class="in in-wide"><span class="mono-xxs dim">What does it need?</span><textarea name="msg" rows="3" placeholder="Tell us what the car needs"></textarea></label>
-        <button class="btn btn-red btn-big mono-xs" type="submit" style="background:var(--ink)">Send via WhatsApp <span class="arrow">→</span></button>
-        <p class="body book-done" id="bookDone" hidden>Request ready in WhatsApp — press send there and we will confirm your slot. Prefer to call? <a class="link" href="tel:+971509880659">+971 50 988 0659</a></p>
-      </form>
+    <div class="ways-grid">
+      <article class="way reveal">
+        <p class="mono-xs dim">Service &amp; care</p>
+        <p class="hg way-price">Quote <em class="em">first</em></p>
+        <p class="body dim way-sub">Keeping the car right, to the manufacturer's schedule.</p>
+        <ul class="way-list body"><li>Minor &amp; major service</li><li>Inspections &amp; diagnostics</li><li>Tyres, balancing &amp; alignment</li><li>Pick-up &amp; drop-off</li></ul>
+        <button class="btn btn-ghost mono-xs way-btn" data-book="2">Book a service <span class="arrow">→</span></button>
+      </article>
+      <article class="way way-hot reveal">
+        <p class="mono-xs way-badge">Signature</p>
+        <p class="mono-xs dim">Detailing &amp; protection</p>
+        <p class="hg way-price">Quote <em class="em">first</em></p>
+        <p class="body dim way-sub">The shine the film above is about — protected against sun and sand.</p>
+        <ul class="way-list body"><li>PPF &amp; ceramic coating</li><li>Machine polishing</li><li>Interior &amp; exterior detailing</li><li>Headlight &amp; wheel restoration</li></ul>
+        <button class="btn btn-red mono-xs way-btn" data-book="4">Book a detail <span class="arrow">→</span></button>
+      </article>
+      <article class="way reveal">
+        <p class="mono-xs dim">Body, paint &amp; interior</p>
+        <p class="hg way-price">Quote <em class="em">first</em></p>
+        <p class="body dim way-sub">Damage, colour and cabins brought back to factory standard.</p>
+        <ul class="way-list body"><li>Collision repair &amp; painting</li><li>Dent removal (PDR)</li><li>Leather repair &amp; upholstery</li><li>Classic restoration</li></ul>
+        <button class="btn btn-ghost mono-xs way-btn" data-book="3">Book a repair <span class="arrow">→</span></button>
+      </article>
     </div>
   </section>
 
   <!-- ============ FAQ ============ -->
-  <section class="sec faq" id="faq">
-    <div class="faq-grid">
-      <div class="sec-head reveal"><h2 class="display sec-title"><span class="reveal-line">Good</span><span class="reveal-line"><em class="em">questions.</em></span></h2></div>
-      <ol class="faq-list" id="faqList"></ol>
+  <section class="sec light" id="faq">
+    <div class="sec-head reveal">
+      <h2 class="hg sec-title"><span class="reveal-line">Questions</span></h2>
+      <div class="sec-head-aside"><p class="mono-xs eyebrow"><span class="eyebrow-dot"></span>FAQ [ 6 ]</p><p class="body dim">Anything else, ask us on WhatsApp — a real person answers, and the quote is always in writing.</p></div>
+    </div>
+    <ol class="faq-list" id="faqList"></ol>
+  </section>
+
+  <!-- ============ LET'S TALK ============ -->
+  <section class="talk" id="talk">
+    <p class="mono-xs eyebrow talk-eyebrow"><span class="eyebrow-dot"></span>Book a service</p>
+    <h2 class="hg talk-title" id="talkTitle" aria-label="Let's talk">Let's talk</h2>
+    <div class="talk-cta">
+      <button class="btn btn-red btn-big mono-xs" data-book="4">Book a service <span class="arrow">→</span></button>
+      <a class="btn btn-ghost btn-big mono-xs" href="mailto:sapphirestargarage@gmail.com">sapphirestargarage@gmail.com</a>
+      <a class="btn btn-ghost btn-big mono-xs" href="tel:+971552994428">Call +971 55 299 4428</a>
     </div>
   </section>
 
-  <!-- ============ OUTRO ============ -->
-  <footer class="outro">
-    <div class="outro-top">
-      <h2 class="display outro-title reveal"><span class="reveal-line">Care your car</span><span class="reveal-line"><em class="em">deserves.</em></span></h2>
-      <div class="outro-cta">
-        <a class="btn btn-red btn-big mono-xs" href="https://wa.me/971509880659" target="_blank" rel="noopener">WhatsApp us <span class="arrow">→</span></a>
-        <a class="btn btn-ghost btn-big mono-xs" href="tel:+971552994428">Call +971 55 299 4428</a>
-      </div>
+  <!-- ============ FOOTER ============ -->
+  <footer class="foot">
+    <div class="foot-top">
+      <p class="mono-xs dim">Sapphire Star, home — Umm Ramool, Dubai · <span id="dubaiClock">--:--</span></p>
+      <a class="mono-xs link" href="mailto:sapphirestargarage@gmail.com">sapphirestargarage@gmail.com</a>
     </div>
-    <div class="outro-grid">
+    <nav class="foot-index">
+      <button class="foot-link ui" data-goto="work">Work <span class="mono-xxs dim">[ 5 ]</span></button>
+      <button class="foot-link ui" data-goto="services">Services <span class="mono-xxs dim">[ 6 ]</span></button>
+      <button class="foot-link ui" data-goto="process">Process <span class="mono-xxs dim">[ 4 ]</span></button>
+      <button class="foot-link ui" data-goto="ways">Ways in <span class="mono-xxs dim">[ 3 ]</span></button>
+      <button class="foot-link ui" data-goto="faq">FAQ <span class="mono-xxs dim">[ 6 ]</span></button>
+      <button class="foot-link ui" data-book="4">Book a service</button>
+    </nav>
+    <div class="foot-grid">
       <div><p class="mono-xs dim">Visit</p><p class="body">Warehouse No-6, P.O.Box 6409<br/>Umm Ramool, Dubai, UAE</p></div>
       <div><p class="mono-xs dim">Call / WhatsApp</p><p class="body">+971 50 988 0659<br/>+971 55 299 4428</p></div>
-      <div><p class="mono-xs dim">Email</p><p class="body"><a class="link" href="mailto:saphirestargarage@gmail.com">saphirestargarage@gmail.com</a></p></div>
+      <div><p class="mono-xs dim">Email</p><p class="body"><a class="link" href="mailto:sapphirestargarage@gmail.com">sapphirestargarage@gmail.com</a></p></div>
       <div><p class="mono-xs dim">Recovery</p><p class="body">24-hour recovery<br/>service available</p></div>
     </div>
     <div class="display outro-word" aria-hidden="true">SAPPHIRE</div>
-    <div class="outro-base">
+    <div class="foot-base">
       <p class="mono-xxs dim">© 2026 Sapphire Star Auto Garage L.L.C.</p>
-      <p class="mono-xxs dim credits">Luxury · Performance · Detailing · Maintenance — fonts: Archivo and JetBrains Mono, SIL Open Font License. McLaren P1 GTR 3D model by OUTPISTON, CC Attribution, via Get3DModels. Workshop film and photos via Pexels — Matheus Bertelli, Bulat843, Luke Miller, WAVYVISUALS, Tima Miroshnichenko — free license.</p>
-      <button class="mono-xxs dim ui" id="toTop" style="pointer-events:auto">Back to top ↑</button>
+      <p class="mono-xxs dim credits">Luxury · Performance · Detailing · Maintenance — fonts: Archivo, Host Grotesk and JetBrains Mono, SIL Open Font License. McLaren P1 GTR 3D model by OUTPISTON, CC Attribution, via Get3DModels. Workshop film and photos via Pexels — Matheus Bertelli, Bulat843, Luke Miller, WAVYVISUALS, Tima Miroshnichenko — free license.</p>
+      <button class="mono-xxs dim ui to-top" style="pointer-events:auto">Back to top ↑</button>
     </div>
   </footer>
 </div>
 </main>
+
+<!-- ============ BOOK (dialog) ============ -->
+<dialog class="dlg" id="bookDlg" aria-labelledby="dlgTitle">
+  <div class="dlg-head">
+    <h2 class="hg dlg-title" id="dlgTitle">Book a service</h2>
+    <button class="dlg-x ui" id="dlgClose" aria-label="Close">✕</button>
+  </div>
+  <p class="body dim dlg-sub">Tell us what the car needs — we reply on WhatsApp with a written quote before any work begins.</p>
+  <form id="dlgForm">
+    <fieldset class="field"><legend class="mono-xs">What are you after?</legend><div class="chips" id="dlgChips"></div></fieldset>
+    <div class="dlg-fields">
+      <label class="in"><span class="mono-xxs dim">Name</span><input required name="name" placeholder="Your name" autocomplete="name"/></label>
+      <label class="in"><span class="mono-xxs dim">Phone / WhatsApp</span><input required name="phone" placeholder="+971 …" autocomplete="tel"/></label>
+      <label class="in in-wide"><span class="mono-xxs dim">Car</span><input name="car" placeholder="Make, model, year"/></label>
+      <label class="in in-wide"><span class="mono-xxs dim">What does it need? (optional)</span><textarea name="msg" rows="3" placeholder="Tell us what the car needs"></textarea></label>
+    </div>
+    <button class="btn btn-red btn-big mono-xs dlg-send" type="submit">Send via WhatsApp <span class="arrow">→</span></button>
+    <p class="body dlg-done" id="dlgDone" hidden>Request ready in WhatsApp — press send there and we will confirm your slot. Prefer to call? <a class="link" href="tel:+971509880659">+971 50 988 0659</a></p>
+  </form>
+</dialog>
+
 <script src="main.js"></script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/"}}</script>
 <script type="module" src="stage.js"></script>

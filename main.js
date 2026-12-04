@@ -27,7 +27,7 @@ const film=$("#film");
 const store={target:0,value:0,stage:null};
 window.SS={store,registerStage(fn){store.stage=fn;}};
 function rawProgress(){const h=film.offsetHeight-innerHeight;return clamp(scrollY/Math.max(1,h));}
-function onScroll(){store.target=track(rawProgress(),PACE);}
+function onScroll(){store.target=track(rawProgress(),PACE);const solid=scrollY>film.offsetHeight-innerHeight+10;if(solid!==onScroll._s){onScroll._s=solid;$("#topbar").classList.toggle("is-solid",solid);}}
 addEventListener("scroll",onScroll,{passive:true});addEventListener("resize",onScroll);onScroll();store.value=store.target;
 let curAct=-1,curRead=-1,curBeat=-2;let railItems=[],actItems=[];
 let last=performance.now();
@@ -42,8 +42,6 @@ actcopy.innerHTML=BEATS.map((b,i)=>`<div class="actcopy-item" data-beat="${i}"><
 actItems=$$(".actcopy-item");
 rail.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const p=ACTS[+b.dataset.act][2];const h=film.offsetHeight-innerHeight;scrollTo({top:invPace(Math.min(p+.001,.999))*h,behavior:"smooth"});});
 function hud(p){
- const solid=scrollY>film.offsetHeight-innerHeight+10;
- if(solid!==hud._s){hud._s=solid;$("#topbar").classList.toggle("is-solid",solid);}
  if(window.SS.filmVisible===false)return; /* after-film: native scroll, zero film work */
  let act=0;for(let i=0;i<ACTS.length;i++)if(p>=ACTS[i][2])act=i;
  if(act!==curAct){curAct=act;
@@ -60,8 +58,6 @@ function hud(p){
 }
 
 window.SS.filmVisible=true;
-const bayV=$("#bayVideo");
-if(bayV)new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const so=bayV.querySelector("source");if(so&&so.dataset.src){so.src=so.dataset.src;bayV.load();}bayV.play().catch(()=>{});}else bayV.pause();}),{rootMargin:"200px"}).observe(bayV);
 new IntersectionObserver(es=>es.forEach(e=>{window.SS.filmVisible=e.isIntersecting;}),{rootMargin:"80px"}).observe(film);
 
 /* ---------- loader ---------- */
@@ -74,36 +70,61 @@ setTimeout(()=>{if(!loaderDone)addEventListener.length&&dispatchEvent(new Event(
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("is-in");io.unobserve(e.target);}}),{threshold:.18});
 $$(".reveal").forEach(el=>{el.querySelectorAll(".reveal-line").forEach((l,i)=>l.style.setProperty("--i",i));io.observe(el);});
 const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("is-in");io2.unobserve(e.target);}}),{threshold:.12});
-["#svcList","#steps","#ba"].forEach(s=>{const el=$(s);if(el)io2.observe(el);});
+["#steps"].forEach(s=>{const el=$(s);if(el)io2.observe(el);});
 
 /* ---------- tape ---------- */
 const TAPE=["Paint protection film","Ceramic coating","Paint correction","Snow foam wash","Interior detail","Gloss measured","Mechanical repair","Body & paint"];
 const tapeHTML=TAPE.map(t=>`<span class="tape-item display">${t}<span class="tape-dot"></span></span>`).join("");
 $("#tapeTrack").innerHTML=tapeHTML+tapeHTML;
 
-/* ---------- services ---------- */
-const SERVICES=[
- ["Mechanical Repair","Engine, gearbox, suspension and brake work. We diagnose the fault first and only replace what's needed.","Engine · Gearbox · Brakes"],
- ["Electrical & Diagnostics","Computer diagnostics for warning lights, electrical faults and AC problems — cause explained before repair.","Diagnostics · AC · Hybrid & EV"],
- ["Service & Maintenance","Minor and major service to the manufacturer's schedule, inspections, tyres, fleet care and pick-up & drop-off.","Minor · Major · Fleet"],
- ["Body & Paint","Collision repair, dent removal and paintwork matched to the factory colour, plus body kits and restorations.","Collision · Paint · PDR"],
- ["Detailing & Protection","PPF, ceramic coating and machine polishing that keep paint glossy and protected from the Dubai sun and sand.","PPF · Ceramic · Polishing"],
- ["Interior & Upholstery","Leather repair and recolouring, custom upholstery and deep cleaning back to showroom condition.","Leather · Upholstery · Deep clean"]];
-$("#svcList").innerHTML=SERVICES.map((s,i)=>`<li class="svc" style="transition-delay:${i*70}ms"><button class="svc-row ui" data-svc="${i}"><span class="mono-xs svc-n">${String(i+1).padStart(2,"0")}</span><span class="display svc-name">${s[0]}</span><span class="body svc-body">${s[1]}</span><span class="svc-tag"><span class="mono-xxs dim">${s[2]}</span></span><span class="svc-go mono-xs">Book <span class="arrow">→</span></span></button></li>`).join("");
+/* ---------- work (Afterhours selected-work grammar) ---------- */
+const WORK=[
+ {name:"Paint Correction",meta:"Detailing · Machine polish · 2026",img:"media/lambo-polish.jpg",alt:"Machine polishing a sports car panel",stat:"94",unit:"GU",cap:"Gloss at delivery — from 38 GU at arrival",body:"Two-stage machine polishing levels the clear coat by a few microns, panel by panel, until the swirls are gone and the gloss reads where it should."},
+ {name:"Ceramic Coating",meta:"Protection · 9H ceramic · 2026",video:"media/detailing.mp4",poster:"media/detailing-poster.jpg",stat:"112",unit:"°",cap:"Water contact angle after coating",body:"A ceramic layer bonds to the paint and cures indoors. Water beads up and leaves — and takes the dirt with it."},
+ {name:"Snow Foam Wash",meta:"Wash · pH neutral · 2026",img:"media/foam-brush.jpg",alt:"Brush and foam work around badges and trim",stat:"7.0",unit:"pH",cap:"Foam pH — safe on every finish",body:"Five minutes of dwell lifts grit off the paint before anything touches it. Brush work around the badges and trim, then a touchless rinse."},
+ {name:"Final Wipe & Check",meta:"Detailing · Panel check · 2026",img:"media/hood-clean.jpg",alt:"Final wipe across a cleaned bonnet",stat:"3",unit:"µm",cap:"Clear coat levelled, in microns",body:"Every panel is wiped down and checked under the light before the car moves — the last look is the one that counts."},
+ {name:"Delivery Gloss",meta:"Detailing · Red, done right · 2026",img:"media/red-polish.jpg",alt:"Polishing a red sports car in the workshop",stat:"+56",unit:"GU",cap:"Gloss gain across the job",body:"Measured on the bonnet at arrival and again at handover — the number is the receipt. This is the demo panel from the film above."}];
+$("#workList").innerHTML=WORK.map((w,i)=>`<li class="work-item ${i===0?"is-open":""}">
+ <button class="work-row ui" aria-expanded="${i===0}"><span class="mono-xs work-idx">${String(i+1).padStart(2,"0")}</span><span class="hg work-name">${w.name}</span><span class="mono-xs work-meta">${w.meta}</span><i class="plus" aria-hidden="true"></i></button>
+ <div class="work-panel"><div><div class="work-inner">
+  <div class="work-media">${w.video?`<video muted loop playsinline preload="none" poster="${w.poster}" data-src="${w.video}" aria-label="A detailer cleaning a red car under bright workshop lights"></video>`:`<img src="${w.img}" alt="${w.alt}" loading="lazy"/>`}</div>
+  <div class="work-info"><p class="mono-xs dim">The result</p><p class="hg work-stat-v"><span class="reel" data-v="${w.stat}"></span><span class="work-stat-u">${w.unit}</span></p><p class="body dim">${w.cap}</p><p class="body">${w.body}</p><button class="btn btn-red mono-xs" data-book="4">Book this <span class="arrow">→</span></button></div>
+ </div></div></div></li>`).join("");
+function workVideo(item,play){const v=item.querySelector("video");if(!v)return;if(play){if(!v.src&&v.dataset.src)v.src=v.dataset.src;v.play().catch(()=>{});}else v.pause();}
+workVideo($("#workList .work-item"),true);
+$("#workList").addEventListener("click",e=>{const r=e.target.closest(".work-row");if(!r)return;const item=r.parentElement,was=item.classList.contains("is-open");
+ $$("#workList .work-item").forEach(it=>{it.classList.remove("is-open");it.querySelector(".work-row").setAttribute("aria-expanded","false");workVideo(it,false);});
+ if(!was){item.classList.add("is-open");r.setAttribute("aria-expanded","true");workVideo(item,true);$("#workIdx").textContent=String([...item.parentElement.children].indexOf(item)+1).padStart(2,"0");}});
 
-/* ---------- booking ---------- */
-let selSvc=4,selSize=0;
-const SIZES=[["Coupe / sedan",1],["SUV / truck",1.25],["Van / 3-row",1.35]];
-$("#svcChips").innerHTML=SERVICES.map((s,i)=>`<button type="button" class="chip ${i===selSvc?"is-on":""}" data-s="${i}"><span class="chip-name">${s[0]}</span><span class="mono-xxs" style="opacity:.65">${s[2]}</span></button>`).join("");
-$("#sizeChips").innerHTML=SIZES.map((s,i)=>`<button type="button" class="chip ${i===selSize?"is-on":""}" data-z="${i}"><span class="chip-name">${s[0]}</span></button>`).join("");
-function pick(container,attr,fn){container.addEventListener("click",e=>{const b=e.target.closest(`[${attr}]`);if(!b)return;container.querySelectorAll(".chip").forEach(c=>c.classList.remove("is-on"));b.classList.add("is-on");fn(+b.dataset[attr.slice(5,-1)]);});}
-$("#svcChips").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(!b)return;selSvc=+b.dataset.s;$$("#svcChips .chip").forEach((c,i)=>c.classList.toggle("is-on",i===selSvc));});
-$("#sizeChips").addEventListener("click",e=>{const b=e.target.closest("[data-z]");if(!b)return;selSize=+b.dataset.z;$$("#sizeChips .chip").forEach((c,i)=>c.classList.toggle("is-on",i===selSize));});
-$("#svcList").addEventListener("click",e=>{const b=e.target.closest("[data-svc]");if(!b)return;selSvc=+b.dataset.svc;$$("#svcChips .chip").forEach((c,i)=>c.classList.toggle("is-on",i===selSvc));document.getElementById("book").scrollIntoView({behavior:"smooth"});});
-$("#bookForm").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target);
- const text=`Hi Sapphire Star, I'd like to book: ${SERVICES[selSvc][0]} (${SIZES[selSize][0]}). Name: ${f.get("name")||""}. Car: ${f.get("car")||"-"}. ${f.get("msg")||""}`;
+/* ---------- services (expandable rows, "what you get") ---------- */
+const SERVICES=[
+ ["Mechanical Repair","Engine, gearbox, suspension and brake work — diagnosed first, and only what's needed gets replaced.",["Engine repair & overhaul","Transmission & gearbox","Suspension & shocks","Steering & brakes","Cooling & radiator","Custom & performance exhaust"],"Engine · Gearbox · Brakes"],
+ ["Electrical & Diagnostics","Computer diagnostics for warning lights, electrical faults and AC — the cause explained before repair.",["Computer diagnostics","Check-engine & ECU","AC service & repair","Battery & wiring faults","Hybrid & EV repair","Fuel injector cleaning"],"Diagnostics · AC · Hybrid & EV"],
+ ["Service & Maintenance","Minor and major service to the manufacturer's schedule, inspections, tyres and fleet care.",["Minor & major service","Annual contracts","Pre-purchase inspection","Tyres, balancing & alignment","Fleet service","Pick-up & drop-off"],"Minor · Major · Fleet"],
+ ["Body & Paint","Collision repair, dent removal and paintwork matched to the factory colour.",["Accident & collision repair","Full & partial painting","Dent removal (PDR) & spot painting","Caliper painting","Body kits","Classic restoration & flood repair"],"Collision · Paint · PDR"],
+ ["Detailing & Protection","PPF, ceramic coating and machine polishing that keep paint glossy against the Dubai sun and sand.",["Paint protection film (PPF)","Ceramic coating","Machine polishing","Interior & exterior detailing","Headlight restoration","Wheel & rim restoration"],"PPF · Ceramic · Polishing"],
+ ["Interior & Upholstery","Leather repair and recolouring, custom upholstery and deep cleaning back to showroom condition.",["Leather repair & recolouring","Custom upholstery","Roof lining & carpets","Deep interior cleaning"],"Leather · Upholstery · Deep clean"]];
+$("#svcList").innerHTML=SERVICES.map((s,i)=>`<li class="acc-item ${i===0?"is-open":""}">
+ <button class="acc-row ui" aria-expanded="${i===0}"><span class="mono-xs acc-n">[ ${String(i+1).padStart(2,"0")} ]</span><span class="hg acc-name">${s[0]}</span><span class="body acc-one">${s[1]}</span><i class="plus" aria-hidden="true"></i></button>
+ <div class="acc-panel"><div><div class="acc-inner"><p class="mono-xs get-label">What you get</p><ul class="get-list">${s[2].map(g=>`<li>${g}</li>`).join("")}</ul><button class="btn btn-ghost mono-xs acc-book" data-book="${i}">Book ${s[0].toLowerCase()} <span class="arrow">→</span></button></div></div></div></li>`).join("");
+$("#svcList").addEventListener("click",e=>{const r=e.target.closest(".acc-row");if(!r)return;const item=r.parentElement,was=item.classList.contains("is-open");
+ $$("#svcList .acc-item").forEach(it=>{it.classList.remove("is-open");it.querySelector(".acc-row").setAttribute("aria-expanded","false");});
+ if(!was){item.classList.add("is-open");r.setAttribute("aria-expanded","true");}});
+
+/* ---------- book dialog ---------- */
+const dlg=$("#bookDlg");let dlgSvc=4;
+const CHIPS=SERVICES.map(s=>[s[0],s[3]]);CHIPS.push(["Not sure yet","Tell us the symptoms"]);
+$("#dlgChips").innerHTML=CHIPS.map((c,i)=>`<button type="button" class="chip ${i===dlgSvc?"is-on":""}" data-c="${i}"><span class="chip-name">${c[0]}</span><span class="mono-xxs">${c[1]}</span></button>`).join("");
+function syncChips(){$$("#dlgChips .chip").forEach((c,i)=>c.classList.toggle("is-on",i===dlgSvc));}
+$("#dlgChips").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(!b)return;dlgSvc=+b.dataset.c;syncChips();});
+function openBook(i){dlgSvc=(i==null?4:i);syncChips();if(!dlg.open)dlg.showModal();}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-book]");if(b)openBook(+b.dataset.book);});
+$("#dlgClose").addEventListener("click",()=>dlg.close());
+dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close();});
+$("#dlgForm").addEventListener("submit",e=>{e.preventDefault();const f=new FormData(e.target);
+ const text=`Hi Sapphire Star, I'd like to book: ${CHIPS[dlgSvc][0]}. Name: ${f.get("name")||""}. Phone: ${f.get("phone")||""}. Car: ${f.get("car")||"-"}. ${f.get("msg")||""}`;
  open(`https://wa.me/971509880659?text=${encodeURIComponent(text)}`,"_blank");
- $("#bookDone").hidden=false;});
+ $("#dlgDone").hidden=false;});
 
 /* ---------- FAQ ---------- */
 const FAQ=[
@@ -116,21 +137,21 @@ const FAQ=[
 $("#faqList").innerHTML=FAQ.map((f,i)=>`<li class="faq-item ${i===0?"is-open":""}"><button class="faq-q ui" aria-expanded="${i===0}"><span class="mono-xs dim">${String(i+1).padStart(2,"0")}</span><span class="faq-q-text">${f[0]}</span><i class="faq-icon" aria-hidden="true"></i></button><div class="faq-a"><div><p class="body">${f[1]}</p></div></div></li>`).join("");
 $("#faqList").addEventListener("click",e=>{const q=e.target.closest(".faq-q");if(!q)return;const item=q.parentElement,open=item.classList.contains("is-open");$$(".faq-item").forEach(it=>{it.classList.remove("is-open");it.querySelector(".faq-q").setAttribute("aria-expanded","false");});if(!open){item.classList.add("is-open");q.setAttribute("aria-expanded","true");}});
 
-/* ---------- BA slider ---------- */
-const baFrame=$("#baFrame");let baPos=.5;
-function setBA(x){const r=baFrame.getBoundingClientRect();baPos=clamp((x-r.left)/r.width,.03,.97);$("#baLine").style.left=(baPos*100)+"%";const before=baFrame.querySelector(".ba-before");if(before)before.style.clipPath=`inset(0 ${(1-baPos)*100}% 0 0)`;}
-baFrame.addEventListener("pointerdown",e=>{baFrame.setPointerCapture(e.pointerId);setBA(e.clientX);});
-baFrame.addEventListener("pointermove",e=>{if(e.buttons)setBA(e.clientX);});
-addEventListener("ss-captures",e=>{const{before,after}=e.detail;$("#baWait")?.remove();
- const mk=(src,cls,alt)=>{const img=document.createElement("img");img.className="ba-img "+cls;img.src=src;img.alt=alt;img.draggable=false;baFrame.prepend(img);return img;};
- mk(after,"","Panel after correction and ceramic coating");
- const b=mk(before,"ba-before","Panel before correction: hazy, swirled clear coat");b.style.clipPath=`inset(0 ${(1-baPos)*100}% 0 0)`;});
+/* ---------- nav / top / clock ---------- */
+document.addEventListener("click",e=>{const b=e.target.closest("[data-goto]");if(b)document.getElementById(b.dataset.goto)?.scrollIntoView({behavior:"smooth"});});
+$$(".to-top").forEach(b=>b.addEventListener("click",()=>scrollTo({top:0,behavior:"smooth"})));
+const clk=$("#dubaiClock");
+if(clk){const tick=()=>{clk.textContent=new Date().toLocaleTimeString("en-GB",{timeZone:"Asia/Dubai",hour12:false})+" GST";};tick();setInterval(tick,1000);}
 
-/* ---------- nav / top ---------- */
-$("#topnav").addEventListener("click",e=>{const b=e.target.closest("[data-goto]");if(b)document.getElementById(b.dataset.goto)?.scrollIntoView({behavior:"smooth"});});
-$("#toTop").addEventListener("click",()=>scrollTo({top:0,behavior:"smooth"}));
+/* ---------- digit reels ---------- */
+$$(".reel").forEach(r=>{const v=r.dataset.v;r.innerHTML=[...v].map((ch,i)=>/\d/.test(ch)?`<span class="dcol"><span class="dstack" style="--d:${ch};--i:${i}">${"0123456789".split("").map(d=>`<i>${d}</i>`).join("")}</span></span>`:`<span>${ch}</span>`).join("");});
+const ioR=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("roll");ioR.unobserve(e.target);}}),{threshold:.4});
+$$(".reel").forEach(r=>ioR.observe(r));
 
-requestAnimationFrame(loop);
+/* ---------- let's talk: per-letter rise ---------- */
+const tt=$("#talkTitle");
+if(tt){tt.innerHTML=[...tt.textContent].map((c,i)=>`<span class="tl-mask"><span style="--i:${i}">${c===" "?"&nbsp;":c}</span></span>`).join("");
+ new IntersectionObserver((es,o)=>es.forEach(e=>{if(e.isIntersecting){$("#talk").classList.add("is-in");o.disconnect();}}),{threshold:.35}).observe(tt);}
 
 /* ---------- custom cursor ---------- */
 if(matchMedia("(pointer:fine)").matches){document.body.classList.add("has-cursor");const dot=$(".cursor-dot"),ring=$(".cursor-ring");let mx=0,my=0,rx=0,ry=0;
